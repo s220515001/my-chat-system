@@ -32,8 +32,8 @@ body {
   box-shadow: var(--shadow);
 }
 .brand { font-weight: 700; font-size: 17px; color: var(--primary-dark); }
-.user-area { display: flex; align-items: center; gap: 10px; font-size: 13px; }
-.user-name { color: var(--muted); }
+.user-area { display: flex; align-items: center; gap: 6px; font-size: 13px; }
+.user-name { color: var(--muted); max-width: 120px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .container { max-width: 720px; margin: 0 auto; padding: 20px 16px 60px; }
 .card {
   background: var(--card);
@@ -47,7 +47,7 @@ body {
   margin-bottom: 14px;
 }
 .list-head h2 { font-size: 18px; }
-.btn-primary, .btn-outline, .btn-ghost, .btn-icon {
+.btn-primary, .btn-outline, .btn-ghost, .btn-icon, .btn-link {
   border: none; cursor: pointer; font-family: inherit;
   transition: all 0.15s; font-size: 13px;
 }
@@ -71,18 +71,48 @@ body {
 }
 .btn-icon.danger:hover { background: #fdecea; color: var(--danger); }
 .btn-icon:disabled { opacity: 0.35; cursor: not-allowed; }
+.btn-link {
+  background: transparent; color: var(--muted); padding: 4px 8px;
+  font-size: 12px; text-decoration: underline; text-underline-offset: 3px;
+}
+.btn-link:hover { color: var(--primary); }
+
+/* ====== 首页 ====== */
+.home-container {
+  display: flex; align-items: center; justify-content: center;
+  min-height: calc(100vh - 58px); padding: 20px 16px;
+}
+.home-card {
+  width: 100%; max-width: 380px; padding: 36px 28px;
+  text-align: center; border-radius: 20px;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.04), 0 8px 24px rgba(0,0,0,0.04);
+}
+.home-logo { font-size: 34px; margin-bottom: 10px; }
+.home-brand { font-size: 26px; font-weight: 700; letter-spacing: -0.02em; color: var(--text); }
+.home-sub { font-size: 13px; color: var(--muted); line-height: 1.6; margin: 10px 0 28px; }
+.btn-home { display: block; width: 100%; padding: 13px 16px; font-size: 15px; border-radius: 12px; margin-bottom: 10px; }
+.join-inline { display: flex; gap: 8px; margin-top: 4px; margin-bottom: 6px; }
+.join-inline input {
+  flex: 1; min-width: 0; padding: 11px 14px;
+  border: 1px solid var(--border); border-radius: 10px;
+  font-size: 14px; outline: none; transition: border-color .15s;
+}
+.join-inline input:focus { border-color: var(--primary); }
+.join-inline button { padding: 11px 18px; border-radius: 10px; }
+.home-footer { margin-top: 18px; }
+
+/* ====== 投票列表卡片 ====== */
 .poll-card { cursor: pointer; transition: transform 0.12s, box-shadow 0.12s; }
 .poll-card:hover { transform: translateY(-2px); box-shadow: 0 6px 18px rgba(0,0,0,0.09); }
 .poll-card-top { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 .poll-card-top h3 { font-size: 16px; flex: 1; min-width: 120px; }
-.tag {
-  font-size: 11px; padding: 2px 8px; border-radius: 20px; white-space: nowrap;
-}
+.tag { font-size: 11px; padding: 2px 8px; border-radius: 20px; white-space: nowrap; }
 .tag-green { background: #e8f8f3; color: #16a085; }
 .tag-blue { background: #eaf1fb; color: #2f6fd0; }
 .tag-gray { background: #eef1f4; color: #6c7a89; }
 .tag-orange { background: #fdf0e6; color: #d97a22; }
 .tag-purple { background: #f2ecfb; color: #7a4fd0; }
+.tag-red { background: #fdecea; color: #c0392b; }
 .poll-desc { font-size: 13px; color: var(--muted); margin-top: 8px; line-height: 1.5; }
 .poll-meta {
   display: flex; gap: 14px; flex-wrap: wrap;
@@ -91,10 +121,24 @@ body {
 .empty {
   text-align: center; padding: 40px 10px; color: var(--muted); font-size: 14px;
 }
+
+/* ====== 详情页 ====== */
 .detail-head { display: flex; flex-direction: column; gap: 8px; }
-.detail-head h2 { font-size: 20px; }
+.detail-head h2 { font-size: 20px; word-break: break-word; }
 .tag-row { display: flex; gap: 6px; flex-wrap: wrap; }
-.options-list { margin-top: 16px; display: flex; flex-direction: column; gap: 10px; }
+.meta-deadline { color: #d97a22; }
+.banner {
+  margin-top: 12px; padding: 10px 14px; border-radius: 10px;
+  font-size: 13px; line-height: 1.5;
+}
+.banner-warn { background: #fdf6ec; color: #b9770e; border: 1px solid #fae5c8; }
+.banner-info { background: #eaf1fb; color: #2f6fd0; border: 1px solid #d6e4f7; }
+.results-toolbar {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-top: 18px; margin-bottom: 8px;
+  font-size: 12px; color: var(--muted);
+}
+.options-list { display: flex; flex-direction: column; gap: 10px; }
 .option-row {
   display: flex; gap: 12px; align-items: flex-start;
   padding: 12px; border: 1px solid var(--border); border-radius: 12px;
@@ -103,39 +147,49 @@ body {
 .option-row:hover { border-color: #cfd8e3; }
 .option-row.mine { border-color: var(--primary); background: #f0fbf8; }
 .option-row.locked { cursor: default; }
+.option-row.locked:hover { border-color: var(--border); }
+.option-row.abstain-row { background: #fafbfc; }
+.option-row.abstain-row.mine { background: #f5f7f9; }
 .option-row input { margin-top: 3px; width: 17px; height: 17px; accent-color: var(--primary); flex-shrink: 0; }
 .option-main { flex: 1; min-width: 0; }
 .option-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
 .option-text { font-size: 14px; font-weight: 500; word-break: break-word; }
 .option-count { font-size: 12px; color: var(--muted); white-space: nowrap; }
 .option-desc { font-size: 12px; color: var(--muted); margin-top: 3px; line-height: 1.4; }
-.bar {
-  height: 6px; background: #eef1f4; border-radius: 3px;
-  margin-top: 8px; overflow: hidden;
-}
+.bar { height: 6px; background: #eef1f4; border-radius: 3px; margin-top: 8px; overflow: hidden; }
 .bar-fill { height: 100%; background: var(--primary); border-radius: 3px; transition: width 0.3s; }
+.bar-fill.leading { background: linear-gradient(90deg, var(--primary), #16a085); }
 .voters { font-size: 11px; color: var(--muted); margin-top: 6px; word-break: break-word; }
 .detail-actions {
   display: flex; gap: 10px; flex-wrap: wrap; margin-top: 18px;
   padding-top: 16px; border-top: 1px solid var(--border);
 }
+.detail-actions .btn-primary, .detail-actions .btn-outline { flex: 1 1 auto; min-width: 110px; }
+.hint-result {
+  font-size: 12px; color: var(--muted); text-align: center;
+  padding: 12px; background: #f8fafb; border-radius: 10px; margin-bottom: 10px;
+}
+
+/* ====== 表单 ====== */
 .field { display: flex; flex-direction: column; gap: 6px; margin-bottom: 14px; }
 .field > span { font-size: 13px; font-weight: 600; }
-.field input, .field textarea {
+.field input, .field textarea, .field select {
   width: 100%; padding: 10px 12px; border: 1px solid var(--border);
   border-radius: 9px; font-family: inherit; font-size: 14px;
   outline: none; transition: border-color 0.15s; resize: vertical;
+  background: #fff; color: var(--text);
 }
-.field input:focus, .field textarea:focus { border-color: var(--primary); }
+.field input:focus, .field textarea:focus, .field select:focus { border-color: var(--primary); }
 .field-row { display: flex; gap: 18px; margin-bottom: 14px; }
+.field-row .field { flex: 1; min-width: 0; margin-bottom: 0; }
 .radio-line { display: flex; align-items: center; gap: 6px; font-size: 14px; cursor: pointer; }
-.radio-line input { accent-color: var(--primary); }
+.radio-line input { accent-color: var(--primary); width: 16px; height: 16px; }
 .switch-row {
   display: flex; flex-direction: column; gap: 10px;
   margin-bottom: 18px; padding: 12px; background: #f8fafb; border-radius: 10px;
 }
-.switch-row label { display: flex; align-items: center; gap: 8px; font-size: 13px; cursor: pointer; }
-.switch-row input { width: 16px; height: 16px; accent-color: var(--primary); }
+.switch-row label { display: flex; align-items: flex-start; gap: 8px; font-size: 13px; cursor: pointer; line-height: 1.4; }
+.switch-row input { width: 16px; height: 16px; accent-color: var(--primary); flex-shrink: 0; margin-top: 1px; }
 .opt-edit-row {
   display: flex; gap: 8px; align-items: flex-start;
   margin-bottom: 10px; flex-wrap: wrap;
@@ -144,12 +198,16 @@ body {
 .opt-edit-main input {
   width: 100%; padding: 9px 12px; border: 1px solid var(--border);
   border-radius: 8px; font-family: inherit; font-size: 13px; outline: none;
+  transition: border-color .15s;
 }
 .opt-edit-main input:focus { border-color: var(--primary); }
 .opt-edit-main .opt-desc { font-size: 12px; background: #fafbfc; }
 .opt-hint { font-size: 11px; color: var(--muted); width: 100%; margin-top: -4px; }
 .form-actions { display: flex; gap: 10px; margin-top: 20px; flex-wrap: wrap; }
+.form-actions .btn-primary { flex: 1 1 auto; min-width: 140px; }
 .hint { font-size: 12px; color: var(--muted); margin-top: 12px; line-height: 1.5; }
+
+/* ====== 登录 / 弹层 ====== */
 .mask {
   position: fixed; inset: 0; z-index: 100;
   background: rgba(15, 25, 35, 0.55); backdrop-filter: blur(3px);
@@ -171,6 +229,31 @@ body {
   border: none; border-radius: 10px; font-size: 15px; font-weight: 600; cursor: pointer;
 }
 .login-card button:hover { background: var(--primary-dark); }
+
+/* ====== 分享弹窗 ====== */
+.share-card {
+  background: var(--card); border-radius: 18px; padding: 24px;
+  width: 100%; max-width: 360px; box-shadow: 0 20px 50px rgba(0,0,0,0.25);
+  text-align: center;
+}
+.share-card h3 { font-size: 17px; margin-bottom: 16px; }
+.qr-box {
+  display: flex; justify-content: center; align-items: center;
+  padding: 14px; background: #fff;
+  border: 1px solid var(--border); border-radius: 12px;
+  margin-bottom: 14px; min-height: 228px;
+}
+.qr-box svg { width: 200px; height: 200px; }
+.share-url {
+  font-size: 11px; color: var(--muted);
+  word-break: break-all; margin-bottom: 16px;
+  background: #f8fafb; padding: 8px 10px; border-radius: 8px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+.share-actions { display: flex; gap: 8px; margin-bottom: 10px; }
+.share-actions button { flex: 1; padding: 11px 8px; }
+
+/* ====== Toast ====== */
 .toast {
   position: fixed; top: 18px; left: 50%; transform: translateX(-50%) translateY(-20px);
   background: #333; color: #fff; padding: 9px 20px; border-radius: 22px;
@@ -179,10 +262,13 @@ body {
   text-overflow: ellipsis;
 }
 .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
 @media (max-width: 600px) {
   .container { padding: 14px 12px 50px; }
   .card { padding: 15px; }
-  .detail-actions .btn-primary, .detail-actions .btn-outline { flex: 1; }
+  .field-row { flex-direction: column; gap: 14px; }
+  .detail-actions .btn-primary, .detail-actions .btn-outline { flex: 1 1 100%; }
+  .user-name { max-width: 80px; }
 }
 </style>
 </head>
@@ -197,15 +283,17 @@ body {
     <button id="loginBtn">进入</button>
   </div>
 </div>
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
 <script>
 (function () {
   'use strict';
 
-  // ========== 配置（沿用你现有仓库与 token 来源） ==========
+  // ========== 配置 ==========
   const GITHUB_CONFIG = { owner: 's220515001', repo: 'my-chat-system', branch: 'main' };
   const TOKEN_BIN_ID = '6a296f88da38895dfea6e9b3';
   const POLLS_FILE = 'polls.json';
   const USER_KEY = 'vote_user';
+  const ABSTAIN_ID = '__abstain__';
 
   // ========== 状态 ==========
   let cachedToken = null;
@@ -214,15 +302,54 @@ body {
   let pollsLoaded = false;
   let pollFormOptions = [];
   let formVoteCount = {};
+  let sortByVotes = false;
 
   // ========== 工具函数 ==========
   function sleep(ms) { return new Promise(r => setTimeout(r, ms)); }
   function rand(n) { return Math.random().toString(36).slice(2, 2 + (n || 5)); }
+  function genId(prefix) {
+    const arr = new Uint8Array(12);
+    if (window.crypto && window.crypto.getRandomValues) {
+      window.crypto.getRandomValues(arr);
+      return prefix + Array.from(arr, b => b.toString(16).padStart(2, '0')).join('');
+    }
+    return prefix + Date.now().toString(36) + rand(8);
+  }
   function escapeHtml(s) {
     return String(s == null ? '' : s).replace(/[&<>"']/g, c => (
       { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]
     ));
   }
+  function fmtDate(ts) {
+    if (!ts) return '';
+    const d = new Date(ts);
+    const pad = n => String(n).padStart(2, '0');
+    return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()) +
+      ' ' + pad(d.getHours()) + ':' + pad(d.getMinutes());
+  }
+  function toLocalInput(ts) {
+    if (!ts) return '';
+    const d = new Date(ts);
+    const pad = n => String(n).padStart(2, '0');
+    return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()) +
+      'T' + pad(d.getHours()) + ':' + pad(d.getMinutes());
+  }
+  function normalizePoll(p) {
+    if (!p) return p;
+    if (p.deadline === undefined) p.deadline = null;
+    if (p.status === undefined) p.status = 'open';
+    if (p.resultVisibility === undefined) p.resultVisibility = 'always';
+    if (p.maxParticipants === undefined) p.maxParticipants = null;
+    if (!p.votes || typeof p.votes !== 'object') p.votes = {};
+    return p;
+  }
+  function isEnded(p) {
+    normalizePoll(p);
+    if (p.status === 'closed') return true;
+    if (p.deadline && Date.now() > p.deadline) return true;
+    return false;
+  }
+
   let toastTimer = null;
   function toast(msg) {
     const el = document.getElementById('toast');
@@ -230,6 +357,18 @@ body {
     el.classList.add('show');
     clearTimeout(toastTimer);
     toastTimer = setTimeout(() => el.classList.remove('show'), 2200);
+  }
+  async function copyText(text, okMsg) {
+    try {
+      await navigator.clipboard.writeText(text);
+      toast(okMsg || '已复制');
+      return true;
+    } catch (e) {
+      try {
+        prompt('复制下面的内容：', text);
+        return false;
+      } catch (_) { return false; }
+    }
   }
 
   // ========== GitHub API ==========
@@ -253,7 +392,6 @@ body {
     const data = await res.json();
     return JSON.parse(decodeBase64(data.content));
   }
-  // 严格写入：冲突时抛出带 status 的错误，供重试逻辑识别
   async function writeGitHubFileStrict(filename, content, msg) {
     const token = await getGitHubToken();
     const url = 'https://api.github.com/repos/' + GITHUB_CONFIG.owner + '/' + GITHUB_CONFIG.repo +
@@ -288,7 +426,7 @@ body {
     return await wr.json();
   }
 
-  // ========== 数据层：带冲突重试的乐观写入 ==========
+  // ========== 数据层 ==========
   async function mutatePolls(mutator, message) {
     for (let attempt = 0; attempt < 6; attempt++) {
       let current;
@@ -348,7 +486,8 @@ body {
       return { view: 'detail', id: parts[1] };
     }
     if (parts[0] === 'new') return { view: 'new' };
-    return { view: 'list' };
+    if (parts[0] === 'mine') return { view: 'mine' };
+    return { view: 'home' };
   }
 
   // ========== 登录 ==========
@@ -381,51 +520,27 @@ body {
     } else if (route.view === 'edit') {
       const p = currentPolls.polls[route.id];
       if (!p) { renderNotFound(app); return; }
+      normalizePoll(p);
       if (p.createdBy !== currentUser) { renderNotFound(app); return; }
       renderForm(app, p, route.id);
     } else if (route.view === 'detail') {
       renderDetail(app, currentPolls.polls[route.id], route.id);
+    } else if (route.view === 'mine') {
+      renderMine(app);
     } else {
-      renderList(app);
+      renderHome(app);
     }
   }
 
   function renderNotFound(app) {
     app.innerHTML =
       '<header class="topbar"><div class="brand" style="cursor:pointer" id="backBtn">← 返回</div></header>' +
-      '<main class="container"><div class="card empty">投票不存在或你没有权限编辑</div></main>';
+      '<main class="container"><div class="card empty">投票不存在或你没有权限</div></main>';
     document.getElementById('backBtn').onclick = () => { location.hash = '#/'; };
   }
 
-  // ========== 列表页 ==========
-  function renderList(app) {
-    const polls = Object.values(currentPolls.polls || {})
-      .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
-    const cards = polls.length
-      ? polls.map(p => {
-          const votes = p.votes || {};
-          const voters = Object.keys(votes).length;
-          let total = 0;
-          Object.values(votes).forEach(arr => { if (Array.isArray(arr)) total += arr.length; });
-          const voted = votes[currentUser] !== undefined;
-          return (
-            '<div class="card poll-card" data-open-poll="' + escapeHtml(p.id) + '">' +
-              '<div class="poll-card-top">' +
-                '<h3>' + escapeHtml(p.title) + '</h3>' +
-                '<span class="tag ' + (p.multi ? 'tag-blue' : 'tag-green') + '">' + (p.multi ? '多选' : '单选') + '</span>' +
-                (voted ? '<span class="tag tag-gray">已投</span>' : '') +
-              '</div>' +
-              (p.desc ? '<p class="poll-desc">' + escapeHtml(p.desc) + '</p>' : '') +
-              '<div class="poll-meta">' +
-                '<span>' + p.options.length + ' 个选项</span>' +
-                '<span>' + voters + ' 人参与 · ' + total + ' 票</span>' +
-                '<span>由 ' + escapeHtml(p.createdBy) + ' 创建</span>' +
-              '</div>' +
-            '</div>'
-          );
-        }).join('')
-      : '<div class="card empty">还没有投票，点击右上角新建一个吧</div>';
-
+  // ========== 首页（双按钮） ==========
+  function renderHome(app) {
     app.innerHTML =
       '<header class="topbar">' +
         '<div class="brand">轻投票</div>' +
@@ -434,64 +549,76 @@ body {
           '<button class="btn-ghost" id="logoutBtn">退出</button>' +
         '</div>' +
       '</header>' +
-      '<main class="container">' +
-        '<div class="list-head"><h2>全部投票</h2><button class="btn-primary" id="newBtn">+ 新建投票</button></div>' +
-        cards +
+      '<main class="container home-container">' +
+        '<div class="card home-card">' +
+          '<div class="home-logo">🗳️</div>' +
+          '<h1 class="home-brand">轻投票</h1>' +
+          '<p class="home-sub">创建一个新的投票，或者粘贴链接参与他人的投票。</p>' +
+          '<button class="btn-primary btn-home" id="createBtn">新建投票</button>' +
+          '<button class="btn-outline btn-home" id="joinBtn">参与投票</button>' +
+          '<div class="join-inline" id="joinInline" hidden>' +
+            '<input id="joinLinkInput" placeholder="粘贴投票链接…" autocomplete="off" spellcheck="false">' +
+            '<button class="btn-primary" id="joinGoBtn">进入</button>' +
+          '</div>' +
+          '<div class="home-footer"><button class="btn-link" id="myPollsBtn">我创建的投票</button></div>' +
+        '</div>' +
       '</main>';
 
-    document.getElementById('newBtn').onclick = () => { location.hash = '#/new'; };
     document.getElementById('logoutBtn').onclick = logout;
-    app.querySelectorAll('[data-open-poll]').forEach(el => {
-      el.onclick = () => { location.hash = '#/poll/' + el.dataset.openPoll; };
+    document.getElementById('createBtn').onclick = () => { location.hash = '#/new'; };
+    document.getElementById('myPollsBtn').onclick = () => { location.hash = '#/mine'; };
+
+    const joinBtn = document.getElementById('joinBtn');
+    const joinInline = document.getElementById('joinInline');
+    const joinInput = document.getElementById('joinLinkInput');
+    const joinGo = document.getElementById('joinGoBtn');
+
+    joinBtn.onclick = function () {
+      joinInline.hidden = false;
+      joinBtn.hidden = true;
+      joinInput.focus();
+    };
+    joinInput.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter') joinGo.click();
     });
+    joinGo.onclick = function () {
+      const raw = joinInput.value.trim();
+      if (!raw) { toast('请粘贴投票链接'); return; }
+      const match = raw.match(/#\/poll\/([^/?#\s]+)/) || raw.match(/poll\/([^/?#\s]+)/);
+      if (!match) { toast('链接格式不正确'); return; }
+      location.hash = '#/poll/' + match[1];
+    };
   }
 
-  // ========== 详情页 ==========
-  function renderDetail(app, poll, id) {
-    if (!poll) { renderNotFound(app); return; }
+  // ========== 我创建的 ==========
+  function renderMine(app) {
+    const polls = Object.values(currentPolls.polls || {})
+      .filter(p => p.createdBy === currentUser)
+      .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
 
-    const votes = poll.votes || {};
-    const counts = {};
-    poll.options.forEach(o => { counts[o.id] = 0; });
-    let totalVotes = 0;
-    Object.values(votes).forEach(arr => {
-      (arr || []).forEach(oid => {
-        if (counts[oid] !== undefined) { counts[oid]++; totalVotes++; }
-      });
-    });
-    const myVotes = votes[currentUser];
-    const hasVoted = myVotes !== undefined;
-    const canChange = poll.allowChange || !hasVoted;
-    const isOwner = poll.createdBy === currentUser;
-    const voterNames = Object.keys(votes);
-
-    const optionsHtml = poll.options.map(o => {
-      const c = counts[o.id] || 0;
-      const pct = totalVotes > 0 ? Math.round(c / totalVotes * 100) : 0;
-      const mine = hasVoted && Array.isArray(myVotes) && myVotes.indexOf(o.id) !== -1;
-      const inputType = poll.multi ? 'checkbox' : 'radio';
-      const disabled = canChange ? '' : 'disabled';
-      const names = poll.anonymous ? '' : voterNames.filter(u => (votes[u] || []).indexOf(o.id) !== -1);
-      return (
-        '<label class="option-row ' + (mine ? 'mine ' : '') + (canChange ? '' : 'locked') + '">' +
-          '<input type="' + inputType + '" name="opt" value="' + escapeHtml(o.id) + '"' +
-            (mine ? ' checked' : '') + ' ' + disabled + '>' +
-          '<div class="option-main">' +
-            '<div class="option-head">' +
-              '<span class="option-text">' + escapeHtml(o.text) + '</span>' +
-              '<span class="option-count">' + c + ' 票</span>' +
-            '</div>' +
-            (o.desc ? '<div class="option-desc">' + escapeHtml(o.desc) + '</div>' : '') +
-            '<div class="bar"><div class="bar-fill" style="width:' + pct + '%"></div></div>' +
-            (names.length ? '<div class="voters">投票人：' + names.map(escapeHtml).join('、') + '</div>' : '') +
-          '</div>' +
-        '</label>'
-      );
-    }).join('');
-
-    let voteBtnText = '提交投票';
-    if (hasVoted) voteBtnText = poll.allowChange ? '修改投票' : '已投票';
-    const voteBtnDisabled = hasVoted && !poll.allowChange ? 'disabled' : '';
+    const cards = polls.length
+      ? polls.map(p => {
+          normalizePoll(p);
+          const voters = Object.keys(p.votes || {}).length;
+          let statusTag;
+          if (p.status === 'closed') statusTag = '<span class="tag tag-gray">已关闭</span>';
+          else if (p.deadline && Date.now() > p.deadline) statusTag = '<span class="tag tag-orange">已截止</span>';
+          else statusTag = '<span class="tag tag-green">进行中</span>';
+          return (
+            '<div class="card poll-card" data-open-poll="' + escapeHtml(p.id) + '">' +
+              '<div class="poll-card-top">' +
+                '<h3>' + escapeHtml(p.title) + '</h3>' +
+                statusTag +
+              '</div>' +
+              '<div class="poll-meta">' +
+                '<span>' + voters + ' 人参与</span>' +
+                '<span>' + p.options.length + ' 个选项</span>' +
+                '<span>' + fmtDate(p.createdAt) + '</span>' +
+              '</div>' +
+            '</div>'
+          );
+        }).join('')
+      : '<div class="card empty">你还没有创建过投票</div>';
 
     app.innerHTML =
       '<header class="topbar">' +
@@ -502,78 +629,307 @@ body {
         '</div>' +
       '</header>' +
       '<main class="container">' +
-        '<div class="card">' +
-          '<div class="detail-head">' +
-            '<h2>' + escapeHtml(poll.title) + '</h2>' +
-            '<div class="tag-row">' +
-              '<span class="tag ' + (poll.multi ? 'tag-blue' : 'tag-green') + '">' + (poll.multi ? '多选' : '单选') + '</span>' +
-              (poll.anonymous ? '<span class="tag tag-gray">匿名</span>' : '') +
-              (!poll.allowChange ? '<span class="tag tag-orange">不可改票</span>' : '') +
-              (poll.allowAdd ? '<span class="tag tag-purple">可加项</span>' : '') +
-            '</div>' +
-          '</div>' +
-          (poll.desc ? '<p class="poll-desc">' + escapeHtml(poll.desc) + '</p>' : '') +
-          '<div class="poll-meta">' +
-            '<span>' + voterNames.length + ' 人参与 · ' + totalVotes + ' 票</span>' +
-            '<span>由 ' + escapeHtml(poll.createdBy) + ' 创建</span>' +
-          '</div>' +
-          '<div class="options-list">' + (optionsHtml || '<div class="empty">暂无选项</div>') + '</div>' +
-          '<div class="detail-actions">' +
-            '<button class="btn-primary" id="voteBtn" ' + voteBtnDisabled + '>' + voteBtnText + '</button>' +
-            (poll.allowAdd && canChange ? '<button class="btn-outline" id="addOptBtn">+ 新增选项</button>' : '') +
-            (isOwner ? '<button class="btn-outline" id="editBtn">编辑</button>' : '') +
-            '<button class="btn-outline" id="shareBtn">复制链接</button>' +
-          '</div>' +
-        '</div>' +
+        '<div class="list-head"><h2>我创建的投票</h2><button class="btn-primary" id="newBtn">+ 新建</button></div>' +
+        cards +
       '</main>';
 
     document.getElementById('backBtn').onclick = () => { location.hash = '#/'; };
     document.getElementById('logoutBtn').onclick = logout;
-    document.getElementById('shareBtn').onclick = () => copyShareLink(id);
+    document.getElementById('newBtn').onclick = () => { location.hash = '#/new'; };
+    app.querySelectorAll('[data-open-poll]').forEach(el => {
+      el.onclick = () => { location.hash = '#/poll/' + el.dataset.openPoll; };
+    });
+  }
+
+  // ========== 详情页 ==========
+  function renderDetail(app, poll, id) {
+    if (!poll) { renderNotFound(app); return; }
+    normalizePoll(poll);
+
+    const votes = poll.votes || {};
+    const voterNames = Object.keys(votes);
+    const isOwner = poll.createdBy === currentUser;
+    const now = Date.now();
+    const expired = poll.deadline && now > poll.deadline;
+    const closed = poll.status === 'closed';
+    const ended = expired || closed;
+    const isFull = poll.maxParticipants > 0 && voterNames.length >= poll.maxParticipants;
+    const myVotes = votes[currentUser];
+    const hasVoted = myVotes !== undefined;
+
+    const canVote = !ended && (!isFull || hasVoted);
+    const canChange = canVote && (poll.allowChange || !hasVoted);
+    const canAddOption = poll.allowAdd && canChange;
+
+    const showResults = isOwner
+      || poll.resultVisibility === 'always'
+      || (poll.resultVisibility === 'afterVote' && hasVoted);
+
+    // 统计
+    const counts = {};
+    poll.options.forEach(o => { counts[o.id] = 0; });
+    let abstainCount = 0;
+    let optionVoteTotal = 0;
+    Object.values(votes).forEach(arr => {
+      (arr || []).forEach(oid => {
+        if (oid === ABSTAIN_ID) { abstainCount++; }
+        else if (counts[oid] !== undefined) { counts[oid]++; optionVoteTotal++; }
+      });
+    });
+    let maxCount = 0;
+    poll.options.forEach(o => { if (counts[o.id] > maxCount) maxCount = counts[o.id]; });
+
+    // 排序
+    let opts = poll.options.slice();
+    if (sortByVotes) opts.sort((a, b) => counts[b.id] - counts[a.id]);
+
+    // 标签
+    const tags = [
+      '<span class="tag ' + (poll.multi ? 'tag-blue' : 'tag-green') + '">' + (poll.multi ? '多选' : '单选') + '</span>',
+      poll.anonymous ? '<span class="tag tag-gray">匿名</span>' : '',
+      !poll.allowChange ? '<span class="tag tag-orange">不可改票</span>' : '',
+      poll.allowAdd ? '<span class="tag tag-purple">可加项</span>' : '',
+      poll.resultVisibility === 'ownerOnly' ? '<span class="tag tag-gray">结果仅创建者</span>' : '',
+      poll.resultVisibility === 'afterVote' ? '<span class="tag tag-gray">投票后可见</span>' : '',
+      closed ? '<span class="tag tag-red">已关闭</span>' : (expired ? '<span class="tag tag-orange">已截止</span>' : ''),
+      isFull ? '<span class="tag tag-orange">已满员</span>' : ''
+    ].filter(Boolean).join('');
+
+    // 提示条
+    let banner = '';
+    if (closed) banner = '<div class="banner banner-warn">投票已被创建者关闭。</div>';
+    else if (expired) banner = '<div class="banner banner-warn">投票已于 ' + fmtDate(poll.deadline) + ' 截止。</div>';
+    else if (isFull && !hasVoted) banner = '<div class="banner banner-warn">参与人数已达上限（' + poll.maxParticipants + ' 人）。</div>';
+
+    let resultHint = '';
+    if (!showResults) {
+      resultHint = '<div class="hint-result">' +
+        (poll.resultVisibility === 'afterVote' ? '投票后即可查看结果' : '结果仅创建者可见') +
+        '</div>';
+    }
+
+    // 选项
+    const abstainChecked = hasVoted && Array.isArray(myVotes) && myVotes.indexOf(ABSTAIN_ID) !== -1;
+    const optionRows = opts.map(o => {
+      const c = counts[o.id] || 0;
+      const pct = optionVoteTotal > 0 ? Math.round(c / optionVoteTotal * 100) : 0;
+      const mine = hasVoted && Array.isArray(myVotes) && myVotes.indexOf(o.id) !== -1;
+      const inputType = poll.multi ? 'checkbox' : 'radio';
+      const disabled = canChange ? '' : 'disabled';
+      const names = (showResults && !poll.anonymous)
+        ? voterNames.filter(u => (votes[u] || []).indexOf(o.id) !== -1)
+        : [];
+      const leading = showResults && maxCount > 0 && c === maxCount && optionVoteTotal > 0;
+      return (
+        '<label class="option-row ' + (mine ? 'mine ' : '') + (canChange ? '' : 'locked') + '">' +
+          '<input type="' + inputType + '" name="opt" value="' + escapeHtml(o.id) + '"' +
+            (mine ? ' checked' : '') + ' ' + disabled + '>' +
+          '<div class="option-main">' +
+            '<div class="option-head">' +
+              '<span class="option-text">' + escapeHtml(o.text) + '</span>' +
+              (showResults ? '<span class="option-count">' + c + ' 票</span>' : '') +
+            '</div>' +
+            (o.desc ? '<div class="option-desc">' + escapeHtml(o.desc) + '</div>' : '') +
+            (showResults ? '<div class="bar"><div class="bar-fill' + (leading ? ' leading' : '') + '" style="width:' + pct + '%"></div></div>' : '') +
+            (names.length ? '<div class="voters">投票人：' + names.map(escapeHtml).join('、') + '</div>' : '') +
+          '</div>' +
+        '</label>'
+      );
+    }).join('');
+
+    // 弃权（仅单选）
+    let abstainRow = '';
+    if (!poll.multi) {
+      const abstainPct = optionVoteTotal > 0 ? Math.round(abstainCount / (optionVoteTotal + abstainCount) * 100) : 0;
+      abstainRow =
+        '<label class="option-row abstain-row ' + (abstainChecked ? 'mine ' : '') + (canChange ? '' : 'locked') + '">' +
+          '<input type="radio" name="opt" value="' + ABSTAIN_ID + '"' +
+            (abstainChecked ? ' checked' : '') + ' ' + (canChange ? '' : 'disabled') + '>' +
+          '<div class="option-main">' +
+            '<div class="option-head">' +
+              '<span class="option-text">弃权</span>' +
+              (showResults ? '<span class="option-count">' + abstainCount + ' 票</span>' : '') +
+            '</div>' +
+            '<div class="option-desc">不参与本项选择</div>' +
+            (showResults ? '<div class="bar"><div class="bar-fill" style="width:' + abstainPct + '%"></div></div>' : '') +
+          '</div>' +
+        '</label>';
+    }
+
+    // 投票按钮
+    let voteBtnText = '提交投票';
+    let voteBtnDisabled = '';
+    if (ended) {
+      voteBtnText = closed ? '投票已关闭' : '投票已截止';
+      voteBtnDisabled = 'disabled';
+    } else if (isFull && !hasVoted) {
+      voteBtnText = '人数已满';
+      voteBtnDisabled = 'disabled';
+    } else if (hasVoted && !poll.allowChange) {
+      voteBtnText = '已投票';
+      voteBtnDisabled = 'disabled';
+    } else if (hasVoted) {
+      voteBtnText = '修改投票';
+    }
+
+    const deadlineMeta = poll.deadline
+      ? '<span class="meta-deadline">⏰ ' + fmtDate(poll.deadline) + (expired ? '（已截止）' : '') + '</span>'
+      : '';
+    const maxMeta = poll.maxParticipants > 0
+      ? '<span>上限 ' + poll.maxParticipants + ' 人</span>'
+      : '';
+
+    const sortBtn = (showResults && optionVoteTotal + abstainCount > 0)
+      ? '<button class="btn-ghost" id="sortBtn">' + (sortByVotes ? '默认顺序' : '按票数排序') + '</button>'
+      : '';
+
+    const ownerAction = isOwner
+      ? '<button class="btn-outline" id="editBtn">编辑</button>' +
+        '<button class="btn-outline" id="toggleStatusBtn">' + (closed ? '重新开放' : '关闭投票') + '</button>'
+      : '';
+
+    const exportBtn = showResults
+      ? '<button class="btn-outline" id="exportBtn">导出结果</button>'
+      : '';
+
+    app.innerHTML =
+      '<header class="topbar">' +
+        '<div class="brand" style="cursor:pointer" id="backBtn">← 返回</div>' +
+        '<div class="user-area">' +
+          '<button class="btn-ghost" id="refreshBtn" title="刷新">↻ 刷新</button>' +
+          '<span class="user-name">' + escapeHtml(currentUser) + '</span>' +
+          '<button class="btn-ghost" id="logoutBtn">退出</button>' +
+        '</div>' +
+      '</header>' +
+      '<main class="container">' +
+        '<div class="card">' +
+          '<div class="detail-head">' +
+            '<h2>' + escapeHtml(poll.title) + '</h2>' +
+            '<div class="tag-row">' + tags + '</div>' +
+          '</div>' +
+          (poll.desc ? '<p class="poll-desc">' + escapeHtml(poll.desc) + '</p>' : '') +
+          '<div class="poll-meta">' +
+            '<span>' + voterNames.length + ' 人参与 · ' + (optionVoteTotal + abstainCount) + ' 票</span>' +
+            maxMeta +
+            '<span>由 ' + escapeHtml(poll.createdBy) + ' 创建</span>' +
+            deadlineMeta +
+          '</div>' +
+          banner +
+          '<div class="results-toolbar"><span>选项</span>' + sortBtn + '</div>' +
+          resultHint +
+          '<div class="options-list">' + (optionRows || '<div class="empty">暂无选项</div>') + abstainRow + '</div>' +
+          '<div class="detail-actions">' +
+            '<button class="btn-primary" id="voteBtn" ' + voteBtnDisabled + '>' + voteBtnText + '</button>' +
+            (canAddOption ? '<button class="btn-outline" id="addOptBtn">+ 新增选项</button>' : '') +
+            '<button class="btn-outline" id="shareBtn">分享</button>' +
+            ownerAction +
+            exportBtn +
+          '</div>' +
+        '</div>' +
+      '</main>';
+
+    // 绑定事件
+    document.getElementById('backBtn').onclick = () => { location.hash = '#/'; };
+    document.getElementById('logoutBtn').onclick = logout;
+    document.getElementById('refreshBtn').onclick = async function () {
+      this.disabled = true;
+      this.textContent = '刷新中…';
+      await ensurePolls(true);
+      render();
+      toast('已刷新');
+    };
+    document.getElementById('shareBtn').onclick = () => openShareModal(poll, id);
+
+    const sortBtnEl = document.getElementById('sortBtn');
+    if (sortBtnEl) sortBtnEl.onclick = () => { sortByVotes = !sortByVotes; render(); };
+
     const voteBtn = document.getElementById('voteBtn');
     if (voteBtn) voteBtn.onclick = () => submitVoteFromUI(id);
+
     const addOptBtn = document.getElementById('addOptBtn');
     if (addOptBtn) addOptBtn.onclick = () => openAddOption(id);
+
     const editBtn = document.getElementById('editBtn');
     if (editBtn) editBtn.onclick = () => { location.hash = '#/poll/' + id + '/edit'; };
+
+    const toggleBtn = document.getElementById('toggleStatusBtn');
+    if (toggleBtn) toggleBtn.onclick = () => togglePollStatus(id);
+
+    const exportBtnEl = document.getElementById('exportBtn');
+    if (exportBtnEl) exportBtnEl.onclick = () => exportResults(poll);
   }
 
   // ========== 投票提交 ==========
   async function submitVoteFromUI(pollId) {
-    const poll = currentPolls.polls[pollId];
+    await ensurePolls(true);
+    const poll = normalizePoll(currentPolls.polls[pollId]);
     if (!poll) { toast('投票不存在'); return; }
+
+    if (poll.status === 'closed') { toast('投票已关闭'); return; }
+    if (poll.deadline && Date.now() > poll.deadline) { toast('投票已截止'); return; }
+
+    const votes = poll.votes || {};
+    const hasVoted = votes[currentUser] !== undefined;
+    const voterCount = Object.keys(votes).length;
+    if (poll.maxParticipants > 0 && voterCount >= poll.maxParticipants && !hasVoted) {
+      toast('参与人数已满'); return;
+    }
+    if (!poll.allowChange && hasVoted) { toast('该投票不允许修改'); return; }
+
     const selected = Array.prototype.slice.call(
       document.querySelectorAll('input[name="opt"]:checked')
     ).map(i => i.value);
+
     if (selected.length === 0) { toast('请至少选择一个选项'); return; }
     if (!poll.multi && selected.length > 1) { toast('这是单选投票，只能选一项'); return; }
 
     const res = await mutatePolls(function (polls) {
       const p = polls.polls[pollId];
       if (!p) return null;
-      if (p.votes[currentUser] !== undefined && !p.allowChange) return null;
+      normalizePoll(p);
+      if (p.status === 'closed') return null;
+      if (p.deadline && Date.now() > p.deadline) return null;
+      const pHasVoted = p.votes[currentUser] !== undefined;
+      const pVoterCount = Object.keys(p.votes || {}).length;
+      if (p.maxParticipants > 0 && pVoterCount >= p.maxParticipants && !pHasVoted) return null;
+      if (!p.allowChange && pHasVoted) return null;
       p.votes[currentUser] = selected;
       p.updatedAt = Date.now();
       return polls;
     }, '投票: ' + currentUser + ' -> ' + pollId);
 
-    if (res.ok) { toast('投票成功'); render(); }
-    else if (res.reason === 'aborted') toast('该投票不允许修改');
-    else if (res.reason === 'conflict_retry_exhausted') toast('当前人多，请稍后重试');
-    else toast('提交失败，请重试');
+    if (res.ok) {
+      toast('投票成功');
+      await ensurePolls(true);
+      render();
+    } else if (res.reason === 'aborted') {
+      toast('操作未完成：投票可能已关闭或已满员');
+    } else if (res.reason === 'conflict_retry_exhausted') {
+      toast('当前人多，请稍后重试');
+    } else {
+      toast('提交失败，请重试');
+    }
   }
 
   // ========== 新增选项 ==========
   async function openAddOption(pollId) {
+    const poll = normalizePoll(currentPolls.polls[pollId]);
+    if (!poll) return;
+    if (isEnded(poll)) { toast('投票已结束'); return; }
+
     const text = prompt('新选项内容：');
     if (!text || !text.trim()) return;
     const desc = prompt('选项描述（可留空）：') || '';
-    const newId = 'o_' + Date.now() + '_' + rand(4);
+    const newId = 'o_' + genId('').slice(0, 12);
 
     const res = await mutatePolls(function (polls) {
       const p = polls.polls[pollId];
-      if (!p || !p.allowAdd) return null;
-      if (p.votes[currentUser] !== undefined && !p.allowChange) return null;
+      if (!p) return null;
+      normalizePoll(p);
+      if (!p.allowAdd) return null;
+      if (isEnded(p)) return null;
+      const already = p.votes[currentUser] !== undefined;
+      if (!p.allowChange && already) return null;
       p.options.push({ id: newId, text: text.trim(), desc: desc.trim() });
       if (p.votes[currentUser] === undefined) {
         p.votes[currentUser] = [newId];
@@ -586,9 +942,266 @@ body {
       return polls;
     }, '新增选项: ' + pollId);
 
-    if (res.ok) { toast('已新增并默认投它'); render(); }
-    else if (res.reason === 'aborted') toast('当前状态不允许新增选项');
-    else toast('操作失败，请重试');
+    if (res.ok) {
+      toast('已新增并默认投它');
+      await ensurePolls(true);
+      render();
+    } else {
+      toast('操作失败，可能不允许修改');
+    }
+  }
+
+  // ========== 切换关闭/开放 ==========
+  async function togglePollStatus(pollId) {
+    let closing = false;
+    const res = await mutatePolls(function (polls) {
+      const p = polls.polls[pollId];
+      if (!p) return null;
+      if (p.createdBy !== currentUser) return null;
+      normalizePoll(p);
+      p.status = p.status === 'closed' ? 'open' : 'closed';
+      closing = p.status === 'closed';
+      p.updatedAt = Date.now();
+      return polls;
+    }, '切换投票状态: ' + pollId);
+
+    if (res.ok) {
+      toast(closing ? '投票已关闭' : '投票已重新开放');
+      await ensurePolls(true);
+      render();
+    } else {
+      toast('操作失败');
+    }
+  }
+
+  // ========== 导出结果 ==========
+  function exportResults(poll) {
+    normalizePoll(poll);
+    const votes = poll.votes || {};
+    const voterNames = Object.keys(votes);
+    const counts = {};
+    poll.options.forEach(o => { counts[o.id] = 0; });
+    let abstainCount = 0;
+    let totalVotes = 0;
+    Object.values(votes).forEach(arr => {
+      (arr || []).forEach(oid => {
+        if (oid === ABSTAIN_ID) { abstainCount++; totalVotes++; }
+        else if (counts[oid] !== undefined) { counts[oid]++; totalVotes++; }
+      });
+    });
+
+    let txt = '【投票结果】' + poll.title + '\n';
+    if (poll.desc) txt += '描述：' + poll.desc + '\n';
+    txt += '参与人数：' + voterNames.length + (poll.maxParticipants > 0 ? ' / 上限 ' + poll.maxParticipants : '') + '\n';
+    txt += '总票数：' + totalVotes + '\n';
+    if (poll.deadline) txt += '截止：' + fmtDate(poll.deadline) + '\n';
+    if (poll.status === 'closed') txt += '状态：已关闭\n';
+    else if (isEnded(poll)) txt += '状态：已截止\n';
+    else txt += '状态：进行中\n';
+    txt += '\n';
+
+    const sorted = poll.options.slice().sort((a, b) => counts[b.id] - counts[a.id]);
+    sorted.forEach(o => {
+      const voters = !poll.anonymous
+        ? voterNames.filter(u => (votes[u] || []).indexOf(o.id) !== -1)
+        : [];
+      txt += '· ' + o.text + '：' + counts[o.id] + ' 票';
+      if (voters.length) txt += '（' + voters.join('、') + '）';
+      txt += '\n';
+    });
+    if (abstainCount > 0) {
+      const abVoters = !poll.anonymous
+        ? voterNames.filter(u => (votes[u] || []).indexOf(ABSTAIN_ID) !== -1)
+        : [];
+      txt += '· 弃权：' + abstainCount + ' 票';
+      if (abVoters.length) txt += '（' + abVoters.join('、') + '）';
+      txt += '\n';
+    }
+    txt += '\n— 由轻投票导出 ' + fmtDate(Date.now()) + '\n';
+
+    copyText(txt, '结果已复制到剪贴板');
+  }
+
+  // ========== 分享 ==========
+  function getPollUrl(id) {
+    return location.origin + location.pathname + '#/poll/' + id;
+  }
+
+  async function copyShareLink(poll, id) {
+    const url = getPollUrl(id);
+    const text = '【轻投票】' + poll.title + '\n' + url;
+    await copyText(text, '链接和文案已复制');
+  }
+
+  async function shareImage(poll, id) {
+    if (typeof qrcode === 'undefined') {
+      toast('二维码库未加载，请检查网络');
+      return;
+    }
+    const url = getPollUrl(id);
+    normalizePoll(poll);
+
+    const votes = poll.votes || {};
+    const voterNames = Object.keys(votes);
+    let totalVotes = 0;
+    Object.values(votes).forEach(a => { totalVotes += (a || []).length; });
+
+    const W = 640;
+    const H = 820;
+    const canvas = document.createElement('canvas');
+    canvas.width = W;
+    canvas.height = H;
+    const ctx = canvas.getContext('2d');
+    const FONT = '-apple-system, "PingFang SC", "Microsoft YaHei", sans-serif';
+
+    // 背景
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(0, 0, W, H);
+
+    // 顶部渐变条
+    const grad = ctx.createLinearGradient(0, 0, W, 0);
+    grad.addColorStop(0, '#1abc9c');
+    grad.addColorStop(1, '#16a085');
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, W, 6);
+
+    // 品牌
+    ctx.textAlign = 'left';
+    ctx.fillStyle = '#16a085';
+    ctx.font = 'bold 22px ' + FONT;
+    ctx.fillText('轻投票', 40, 62);
+
+    // 标题
+    ctx.fillStyle = '#2c3e50';
+    ctx.font = 'bold 34px ' + FONT;
+    let y = wrapText(ctx, poll.title, 40, 132, W - 80, 46);
+
+    // 描述
+    if (poll.desc) {
+      ctx.fillStyle = '#7f8c8d';
+      ctx.font = '20px ' + FONT;
+      y = wrapText(ctx, poll.desc, 40, y + 10, W - 80, 30);
+    }
+
+    // 元信息
+    ctx.fillStyle = '#95a5a6';
+    ctx.font = '18px ' + FONT;
+    ctx.fillText(
+      voterNames.length + ' 人参与 · ' + totalVotes + ' 票 · ' + poll.options.length + ' 个选项',
+      40, y + 22
+    );
+    if (poll.deadline) {
+      ctx.fillText('截止 ' + fmtDate(poll.deadline), 40, y + 50);
+    }
+
+    // 二维码
+    const qrSize = 300;
+    const qrX = (W - qrSize) / 2;
+    const qrY = H - qrSize - 140;
+    const qr = qrcode(0, 'M');
+    qr.addData(url);
+    qr.make();
+    const n = qr.getModuleCount();
+    const cell = qrSize / n;
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(qrX - 4, qrY - 4, qrSize + 8, qrSize + 8);
+    ctx.fillStyle = '#2c3e50';
+    for (let r = 0; r < n; r++) {
+      for (let c = 0; c < n; c++) {
+        if (qr.isDark(r, c)) {
+          ctx.fillRect(qrX + c * cell, qrY + r * cell, cell + 0.5, cell + 0.5);
+        }
+      }
+    }
+
+    // 底部提示
+    ctx.textAlign = 'center';
+    ctx.fillStyle = '#95a5a6';
+    ctx.font = '17px ' + FONT;
+    ctx.fillText('扫码或打开链接参与投票', W / 2, qrY + qrSize + 42);
+
+    ctx.fillStyle = '#7f8c8d';
+    ctx.font = '13px ui-monospace, SFMono-Regular, Menlo, monospace';
+    const shortUrl = url.length > 62 ? url.slice(0, 59) + '...' : url;
+    ctx.fillText(shortUrl, W / 2, qrY + qrSize + 72);
+
+    // 输出
+    const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/png'));
+    if (!blob) { toast('生成图片失败'); return; }
+
+    try {
+      await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]);
+      toast('分享图已复制到剪贴板');
+    } catch (e) {
+      // 降级：下载
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'vote-share.png';
+      document.body.appendChild(a);
+      a.click();
+      setTimeout(() => {
+        URL.revokeObjectURL(a.href);
+        a.remove();
+      }, 1000);
+      toast('浏览器不支持直接复制，已下载图片');
+    }
+  }
+
+  function wrapText(ctx, text, x, y, maxWidth, lineHeight) {
+    const chars = String(text || '').split('');
+    let line = '';
+    let yy = y;
+    for (let i = 0; i < chars.length; i++) {
+      const test = line + chars[i];
+      if (ctx.measureText(test).width > maxWidth && line) {
+        ctx.fillText(line, x, yy);
+        line = chars[i];
+        yy += lineHeight;
+      } else {
+        line = test;
+      }
+    }
+    if (line) ctx.fillText(line, x, yy);
+    return yy + lineHeight;
+  }
+
+  function openShareModal(poll, id) {
+    const url = getPollUrl(id);
+    const mask = document.createElement('div');
+    mask.className = 'mask';
+    mask.innerHTML =
+      '<div class="share-card">' +
+        '<h3>分享投票</h3>' +
+        '<div class="qr-box" id="qrBox"></div>' +
+        '<div class="share-url">' + escapeHtml(url) + '</div>' +
+        '<div class="share-actions">' +
+          '<button class="btn-primary" id="copyLinkBtn">复制链接</button>' +
+          '<button class="btn-outline" id="copyImgBtn">复制分享图</button>' +
+        '</div>' +
+        '<button class="btn-ghost" id="closeShareBtn">关闭</button>' +
+      '</div>';
+    document.body.appendChild(mask);
+
+    const qrBox = mask.querySelector('#qrBox');
+    if (typeof qrcode !== 'undefined') {
+      try {
+        const qr = qrcode(0, 'M');
+        qr.addData(url);
+        qr.make();
+        qrBox.innerHTML = qr.createSvgTag({ cellSize: 4, margin: 8 });
+      } catch (e) {
+        qrBox.textContent = '二维码生成失败';
+      }
+    } else {
+      qrBox.textContent = '二维码库未加载';
+    }
+
+    mask.querySelector('#copyLinkBtn').onclick = () => copyShareLink(poll, id);
+    mask.querySelector('#copyImgBtn').onclick = () => shareImage(poll, id);
+    mask.querySelector('#closeShareBtn').onclick = () => mask.remove();
+    mask.addEventListener('click', function (e) {
+      if (e.target === mask) mask.remove();
+    });
   }
 
   // ========== 新建 / 编辑表单 ==========
@@ -596,7 +1209,7 @@ body {
     const isEdit = !!poll;
     pollFormOptions = isEdit
       ? JSON.parse(JSON.stringify(poll.options))
-      : [{ id: 'o_' + Date.now() + '_' + rand(4), text: '', desc: '' }];
+      : [{ id: 'o_' + genId('').slice(0, 12), text: '', desc: '' }];
 
     formVoteCount = {};
     if (isEdit) {
@@ -605,6 +1218,10 @@ body {
         (arr || []).forEach(oid => { formVoteCount[oid] = (formVoteCount[oid] || 0) + 1; });
       });
     }
+
+    const deadlineVal = isEdit && poll.deadline ? toLocalInput(poll.deadline) : '';
+    const maxPartVal = isEdit && poll.maxParticipants ? String(poll.maxParticipants) : '';
+    const resultVis = isEdit ? (poll.resultVisibility || 'always') : 'always';
 
     app.innerHTML =
       '<header class="topbar">' +
@@ -627,7 +1244,22 @@ body {
           '<div class="switch-row">' +
             '<label><input type="checkbox" id="fAllowAdd" ' + ((isEdit && poll.allowAdd) ? 'checked' : '') + '> 允许投票者新增选项（新增者默认投它）</label>' +
             '<label><input type="checkbox" id="fAnonymous" ' + ((isEdit && poll.anonymous) ? 'checked' : '') + '> 匿名投票（不展示投票人名单）</label>' +
-            '<label><input type="checkbox" id="fAllowChange" ' + ((!isEdit || poll.allowChange) ? 'checked' : '') + '> 允许投票者修改自己的票</label>' +
+            '<label><input type="checkbox" id="fAllowChange" ' + ((!isEdit || poll.allowChange) ? 'checked' : '') + '> 允许投票者修改自己的票（截止前）</label>' +
+          '</div>' +
+          '<div class="field"><span>结果可见性</span>' +
+            '<select id="fResultVis">' +
+              '<option value="always"' + (resultVis === 'always' ? ' selected' : '') + '>始终可见</option>' +
+              '<option value="afterVote"' + (resultVis === 'afterVote' ? ' selected' : '') + '>投票后可见</option>' +
+              '<option value="ownerOnly"' + (resultVis === 'ownerOnly' ? ' selected' : '') + '>仅创建者可见</option>' +
+            '</select>' +
+          '</div>' +
+          '<div class="field-row">' +
+            '<label class="field"><span>截止时间（可选）</span>' +
+              '<input type="datetime-local" id="fDeadline" value="' + deadlineVal + '">' +
+            '</label>' +
+            '<label class="field"><span>人数上限（可选）</span>' +
+              '<input type="number" id="fMaxPart" min="0" step="1" placeholder="不限" value="' + maxPartVal + '">' +
+            '</label>' +
           '</div>' +
           '<div class="field"><span>选项（至少两个）</span></div>' +
           '<div id="optList"></div>' +
@@ -677,7 +1309,7 @@ body {
     renderOpts();
 
     document.getElementById('addOptRow').onclick = function () {
-      pollFormOptions.push({ id: 'o_' + Date.now() + '_' + rand(4), text: '', desc: '' });
+      pollFormOptions.push({ id: 'o_' + genId('').slice(0, 12), text: '', desc: '' });
       renderOpts();
     };
     document.getElementById('backBtn').onclick = function () {
@@ -698,6 +1330,21 @@ body {
     const allowAdd = document.getElementById('fAllowAdd').checked;
     const anonymous = document.getElementById('fAnonymous').checked;
     const allowChange = document.getElementById('fAllowChange').checked;
+    const resultVisibility = document.getElementById('fResultVis').value;
+
+    const deadlineRaw = document.getElementById('fDeadline').value;
+    let deadline = null;
+    if (deadlineRaw) {
+      const t = new Date(deadlineRaw).getTime();
+      if (!isNaN(t)) deadline = t;
+    }
+    const maxPartRaw = document.getElementById('fMaxPart').value.trim();
+    let maxParticipants = null;
+    if (maxPartRaw) {
+      const n = parseInt(maxPartRaw, 10);
+      if (!isNaN(n) && n > 0) maxParticipants = n;
+    }
+
     const options = pollFormOptions.map(function (o) {
       return { id: o.id, text: (o.text || '').trim(), desc: (o.desc || '').trim() };
     });
@@ -707,10 +1354,12 @@ body {
     if (options.some(function (o) { return !o.text; })) { toast('选项内容不能为空'); return; }
 
     if (!editId) {
-      const id = 'p_' + Date.now() + '_' + rand(4);
+      const id = 'p_' + genId('').slice(0, 16);
       const poll = {
         id: id, title: title, desc: desc, multi: multi,
         allowAdd: allowAdd, anonymous: anonymous, allowChange: allowChange,
+        deadline: deadline, maxParticipants: maxParticipants,
+        resultVisibility: resultVisibility, status: 'open',
         options: options, votes: {},
         createdBy: currentUser, createdAt: Date.now(), updatedAt: Date.now()
       };
@@ -740,6 +1389,9 @@ body {
         }
         p.title = title; p.desc = desc; p.multi = multi;
         p.allowAdd = allowAdd; p.anonymous = anonymous; p.allowChange = allowChange;
+        p.deadline = deadline;
+        p.maxParticipants = maxParticipants;
+        p.resultVisibility = resultVisibility;
         p.options = options;
         p.updatedAt = Date.now();
         return polls;
@@ -752,17 +1404,6 @@ body {
       } else {
         toast('保存失败，请重试');
       }
-    }
-  }
-
-  // ========== 分享链接 ==========
-  async function copyShareLink(id) {
-    const url = location.origin + location.pathname + '#/poll/' + id;
-    try {
-      await navigator.clipboard.writeText(url);
-      toast('链接已复制');
-    } catch (e) {
-      prompt('复制下面的链接发给同学：', url);
     }
   }
 
@@ -792,6 +1433,7 @@ body {
 
   window.addEventListener('hashchange', async function () {
     if (!currentUser) return;
+    sortByVotes = false;
     await ensurePolls(true);
     render();
   });
