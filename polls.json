@@ -155,7 +155,7 @@
       "deadline": null,
       "maxParticipants": null,
       "resultVisibility": "always",
-      "status": "open",
+      "status": "closed",
       "options": [
         {
           "id": "o_5cb1fcc1a0e0",
@@ -171,7 +171,7 @@
       "votes": {},
       "createdBy": "苏皓晨",
       "createdAt": 1795843311211,
-      "updatedAt": 1795843311211
+      "updatedAt": 1795843344664
     }
   }
 }
