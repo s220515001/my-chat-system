@@ -85,35 +85,6 @@
       "createdBy": "苏皓晨",
       "createdAt": 1795834273267,
       "updatedAt": 1795842535438
-    },
-    "p_7b2cc5c8fccfba3d": {
-      "id": "p_7b2cc5c8fccfba3d",
-      "title": "元旦唱啥",
-      "desc": "",
-      "multi": false,
-      "allowAdd": false,
-      "anonymous": false,
-      "allowChange": true,
-      "deadline": null,
-      "maxParticipants": null,
-      "resultVisibility": "always",
-      "status": "open",
-      "options": [
-        {
-          "id": "o_5cb1fcc1a0e0",
-          "text": "1",
-          "desc": ""
-        },
-        {
-          "id": "o_1b3fe37f74d8",
-          "text": "2",
-          "desc": ""
-        }
-      ],
-      "votes": {},
-      "createdBy": "苏皓晨",
-      "createdAt": 1795843308595,
-      "updatedAt": 1795843308595
     }
   }
 }
