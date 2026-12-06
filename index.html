@@ -17,6 +17,9 @@
  *    （仅用于冲突提示，不参与业务逻辑）。
  * 5) 新建公示时尚未产生 noticeId，本地草稿 key 使用 notice_draft_new_{username}；
  *    编辑页使用 notice_draft_{noticeId}_{username}。
+ * 6) 公示的可见性逻辑与投票保持一致：没有公开的"公示列表页"，只有拿到分享链接的人才能
+ *    查看/编辑（编辑还需额外权限）。"我的公示"只列出"我创建的"和"我可编辑的"两栏，作为
+ *    管理入口，不构成公开广场。
  */
 :root {
   --primary: #1abc9c;
@@ -400,7 +403,7 @@ button { border: none; cursor: pointer; font-family: inherit; transition: backgr
 
   let activeModal = null;
   let imgToolbarEl = null;
-  let noticeEditState = null;   // 公示编辑页状态
+  let noticeEditState = null;
 
   // ========== 基础工具 ==========
   function sleep(ms) { return new Promise(r => setTimeout(r, ms)); }
@@ -472,7 +475,7 @@ button { border: none; cursor: pointer; font-family: inherit; transition: backgr
     mask.querySelector('#confirmOk').onclick = () => { closeModal(); onConfirm(); };
   }
 
-  // ========== Base64 工具 ==========
+  // ========== Base64 ==========
   function decodeBase64(str) {
     try { return decodeURIComponent(escape(atob(str))); } catch (e) { return atob(str); }
   }
@@ -495,7 +498,6 @@ button { border: none; cursor: pointer; font-family: inherit; transition: backgr
     return tokenPromise;
   }
 
-  // 读取 JSON 文件，返回 { data, sha }；文件不存在返回 { data: null, sha: null }
   async function ghReadJSON(filename) {
     const token = await getGitHubToken();
     const url = 'https://api.github.com/repos/' + GITHUB_CONFIG.owner + '/' + GITHUB_CONFIG.repo +
@@ -508,7 +510,6 @@ button { border: none; cursor: pointer; font-family: inherit; transition: backgr
     if (meta.content && meta.encoding === 'base64') {
       text = decodeBase64(meta.content);
     } else if (meta.download_url) {
-      // 大文件 content 为空时，用 download_url 兜底
       const r = await fetch(meta.download_url);
       if (!r.ok) throw new Error('下载失败: ' + r.status);
       text = await r.text();
@@ -521,7 +522,6 @@ button { border: none; cursor: pointer; font-family: inherit; transition: backgr
     return { data: data, sha: meta.sha };
   }
 
-  // 严格写入 JSON 文件（带 sha）
   async function ghPutJSON(filename, content, message, sha) {
     const token = await getGitHubToken();
     const url = 'https://api.github.com/repos/' + GITHUB_CONFIG.owner + '/' + GITHUB_CONFIG.repo +
@@ -545,7 +545,6 @@ button { border: none; cursor: pointer; font-family: inherit; transition: backgr
     return await res.json();
   }
 
-  // 上传二进制文件（图片）到仓库
   async function ghPutBinary(path, base64Content, message) {
     const token = await getGitHubToken();
     const baseUrl = 'https://api.github.com/repos/' + GITHUB_CONFIG.owner + '/' + GITHUB_CONFIG.repo +
@@ -554,7 +553,7 @@ button { border: none; cursor: pointer; font-family: inherit; transition: backgr
     try {
       const r = await fetch(baseUrl + '?ref=' + GITHUB_CONFIG.branch, { headers: { Authorization: 'token ' + token } });
       if (r.ok) sha = (await r.json()).sha;
-    } catch (e) { /* 忽略，按新建处理 */ }
+    } catch (e) { /* 忽略 */ }
     const body = { message: message || ('upload ' + path), content: base64Content, branch: GITHUB_CONFIG.branch };
     if (sha) body.sha = sha;
     const res = await fetch(baseUrl, {
@@ -570,7 +569,7 @@ button { border: none; cursor: pointer; font-family: inherit; transition: backgr
     return await res.json();
   }
 
-  // ========== 投票数据层（乐观重试，+1 语义） ==========
+  // ========== 投票数据层（乐观重试） ==========
   async function mutatePolls(mutator, message) {
     for (let attempt = 0; attempt < 6; attempt++) {
       let latest;
@@ -637,7 +636,7 @@ button { border: none; cursor: pointer; font-family: inherit; transition: backgr
 
   function canEditNotice(notice, user) {
     if (!notice) return false;
-    if (notice.createdBy === user) return true;             // 创建人始终可编辑，且不受截止时间限制
+    if (notice.createdBy === user) return true;
     if (notice.editDeadline && Date.now() > notice.editDeadline) return false;
     if (notice.allCanEdit) return true;
     return (notice.editors || []).indexOf(user) !== -1;
@@ -653,8 +652,6 @@ button { border: none; cursor: pointer; font-family: inherit; transition: backgr
 
   /**
    * 保存公示（version 乐观锁，禁止自动重试）
-   * 返回 { ok:true, notice } / { conflict:true, latest } / { forbidden:true } / { deleted:true }
-   * 仅当写入时收到 409/422 才重新读取比对一次，绝不静默覆盖。
    */
   async function saveNoticeToServer(noticeId, payload, baseVersion, isNew) {
     let attempt = 0;
@@ -671,7 +668,6 @@ button { border: none; cursor: pointer; font-family: inherit; transition: backgr
         if (current.version !== baseVersion) {
           return { conflict: true, latest: current };
         }
-        // 以最新数据中的权限/截止时间为准
         if (!canEditNotice(current, currentUser)) {
           return { forbidden: true };
         }
@@ -712,13 +708,12 @@ button { border: none; cursor: pointer; font-family: inherit; transition: backgr
 
       try {
         await ghPutJSON(NOTICES_FILE, next, 'notice ' + noticeId + ' v' + (isNew ? 1 : baseVersion + 1), latest.sha);
-        // 同步本地缓存
         currentNotices = next;
         noticesLoaded = true;
         return { ok: true, notice: next.notices[noticeId] };
       } catch (e) {
         if ((e.status === 409 || e.status === 422) && attempt < 2) {
-          continue; // 重新读最新，再走 version 比对
+          continue;
         }
         throw e;
       }
@@ -751,7 +746,7 @@ button { border: none; cursor: pointer; font-family: inherit; transition: backgr
   function sanitizeChildren(node) {
     const children = Array.prototype.slice.call(node.childNodes);
     children.forEach(child => {
-      if (child.nodeType === 3) return;               // 文本
+      if (child.nodeType === 3) return;
       if (child.nodeType === 8) { child.remove(); return; }
       if (child.nodeType !== 1) { child.remove(); return; }
 
@@ -765,7 +760,6 @@ button { border: none; cursor: pointer; font-family: inherit; transition: backgr
       }
 
       if (ALLOWED_TAGS.indexOf(mapped) === -1) {
-        // 剥离标签，保留子节点
         sanitizeChildren(child);
         const frag = document.createDocumentFragment();
         while (child.firstChild) frag.appendChild(child.firstChild);
@@ -799,7 +793,6 @@ button { border: none; cursor: pointer; font-family: inherit; transition: backgr
         return;
       }
 
-      // 普通白名单标签
       sanitizeChildren(child);
       const el = document.createElement(mapped.toLowerCase());
       while (child.firstChild) el.appendChild(child.firstChild);
@@ -814,7 +807,6 @@ button { border: none; cursor: pointer; font-family: inherit; transition: backgr
     return root.innerHTML;
   }
 
-  // 从净化后的 HTML 中提取图片元数据
   function extractImages(html) {
     const div = document.createElement('div');
     div.innerHTML = html || '';
@@ -836,7 +828,6 @@ button { border: none; cursor: pointer; font-family: inherit; transition: backgr
     return imgs;
   }
 
-  // ========== 文本工具（diff 用） ==========
   function htmlToLines(html) {
     const div = document.createElement('div');
     div.innerHTML = html || '';
@@ -873,7 +864,8 @@ button { border: none; cursor: pointer; font-family: inherit; transition: backgr
     if (parts[0] === 'new' && parts[1] === 'poll') return { view: 'pollNew' };
     if (parts[0] === 'new' && parts[1] === 'notice') return { view: 'noticeNew' };
     if (parts[0] === 'mine') return { view: 'mine' };
-    if (parts[0] === 'notices') return { view: 'noticeList' };
+    if (parts[0] === 'notices') return { view: 'noticeHome' };
+    if (parts[0] === 'myNotices') return { view: 'myNotices' };
     return { view: 'home' };
   }
 
@@ -894,7 +886,7 @@ button { border: none; cursor: pointer; font-family: inherit; transition: backgr
     showLogin();
   }
 
-  // ========== 外壳（顶栏 + Tab） ==========
+  // ========== 外壳 ==========
   function shell(activeTab, contentHtml) {
     return (
       '<div class="header-wrap">' +
@@ -946,8 +938,11 @@ button { border: none; cursor: pointer; font-family: inherit; transition: backgr
       case 'mine':
         renderMine(app);
         break;
-      case 'noticeList':
-        renderNoticeList(app);
+      case 'noticeHome':
+        renderNoticeHome(app);
+        break;
+      case 'myNotices':
+        renderMyNotices(app);
         break;
       case 'noticeNew':
         renderNoticeForm(app, null, true);
@@ -1284,7 +1279,7 @@ button { border: none; cursor: pointer; font-family: inherit; transition: backgr
     if (deleteBtn) deleteBtn.onclick = () => deletePoll(id);
   }
 
-  // ========== 复制文本 ==========
+  // ========== 复制 ==========
   async function copyTextToClipboard(text, okMsg) {
     try {
       await navigator.clipboard.writeText(text);
@@ -1457,7 +1452,7 @@ button { border: none; cursor: pointer; font-family: inherit; transition: backgr
     };
   }
 
-  // ========== 导出结果 ==========
+  // ========== 导出 ==========
   function exportPoll(pollId) {
     const poll = currentPolls.polls[pollId];
     if (!poll) return;
@@ -1491,7 +1486,7 @@ button { border: none; cursor: pointer; font-family: inherit; transition: backgr
     toast('已导出 CSV');
   }
 
-  // ========== 投票新建 / 编辑表单 ==========
+  // ========== 投票表单 ==========
   function renderPollForm(app, poll, editId) {
     const isEdit = !!poll;
 
@@ -1702,45 +1697,107 @@ button { border: none; cursor: pointer; font-family: inherit; transition: backgr
   // ========== 公示模块 ==========
   // ============================================================
 
-  // ---------- 公示列表 ----------
-  function renderNoticeList(app) {
-    const list = Object.values(currentNotices.notices || {});
-    list.sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
-
-    const cardsHtml = list.length
-      ? list.map(n => {
-          const permTag = n.allCanEdit
-            ? '<span class="tag tag-green">所有人可编辑</span>'
-            : '<span class="tag tag-gray">指定用户可编辑</span>';
-          const deadlineTag = n.editDeadline
-            ? '<span class="tag tag-orange">编辑截止 ' + fmtTime(n.editDeadline) + '</span>'
-            : '<span class="tag tag-gray">不限编辑时间</span>';
-          return (
-            '<div class="card poll-card" data-open="' + escapeHtml(n.id) + '">' +
-              '<div class="poll-card-top">' +
-                '<h3>' + escapeHtml(n.title) + '</h3>' +
-                permTag + deadlineTag +
-              '</div>' +
-              '<div class="poll-meta">' +
-                '<span>由 ' + escapeHtml(n.createdBy) + ' 创建</span>' +
-                '<span>更新于 ' + fmtTime(n.updatedAt) + '</span>' +
-                '<span>v' + (n.version || 1) + '</span>' +
-              '</div>' +
-            '</div>'
-          );
-        }).join('')
-      : '<div class="card empty">还没有公示，点击右上角新建一篇吧</div>';
+  // ---------- 公示首页（与投票首页对齐：无公开列表，只能通过链接访问） ----------
+  function renderNoticeHome(app) {
+    // "我的公示"入口计数：我创建的 + 我可编辑的
+    let count = 0;
+    Object.values(currentNotices.notices || {}).forEach(n => {
+      if (n.createdBy === currentUser || canEditNotice(n, currentUser)) count++;
+    });
 
     app.innerHTML = shell('notice',
-      '<div class="list-head">' +
-        '<h2>公示</h2>' +
-        '<button class="btn-primary" id="newNoticeBtn">+ 新建</button>' +
-      '</div>' +
-      cardsHtml
+      '<div class="home-card">' +
+        '<div class="home-logo">公示</div>' +
+        '<p class="home-sub">创建一篇公示，或通过分享链接查看。<br>链接只发给该看到的人。</p>' +
+        '<button class="btn-primary btn-block" id="createBtn">新建公示</button>' +
+        '<button class="btn-outline btn-block" id="joinBtn">通过链接查看</button>' +
+        '<div class="join-inline" id="joinInline" hidden>' +
+          '<input id="joinInput" placeholder="粘贴公示链接…" autocomplete="off" spellcheck="false">' +
+          '<button class="btn-primary" id="joinGo">进入</button>' +
+        '</div>' +
+        '<div class="home-foot">' +
+          '<button class="btn-ghost" id="mineBtn">我的公示' + (count ? ' (' + count + ')' : '') + '</button>' +
+        '</div>' +
+      '</div>'
     );
     bindShell();
 
-    document.getElementById('newNoticeBtn').onclick = () => { location.hash = '#/new/notice'; };
+    document.getElementById('createBtn').onclick = () => { location.hash = '#/new/notice'; };
+    document.getElementById('mineBtn').onclick = () => { location.hash = '#/myNotices'; };
+
+    const joinBtn = document.getElementById('joinBtn');
+    const joinInline = document.getElementById('joinInline');
+    const joinInput = document.getElementById('joinInput');
+
+    joinBtn.onclick = () => {
+      joinInline.hidden = false;
+      joinBtn.hidden = true;
+      joinInput.focus();
+    };
+    joinInput.addEventListener('keydown', e => {
+      if (e.key === 'Enter') document.getElementById('joinGo').click();
+    });
+    document.getElementById('joinGo').onclick = () => {
+      const raw = joinInput.value.trim();
+      if (!raw) { toast('请粘贴公示链接'); return; }
+      const m = raw.match(/#\/notice\/([^\/?#\s]+)/) || raw.match(/notice\/([^\/?#\s]+)/);
+      if (!m) { toast('链接格式不正确'); return; }
+      const id = m[1];
+      if (!currentNotices.notices[id]) { toast('公示不存在或已删除'); return; }
+      location.hash = '#/notice/' + id;
+    };
+  }
+
+  // ---------- 我的公示（创建 + 可编辑） ----------
+  function renderMyNotices(app) {
+    const created = [];
+    const editable = [];
+    Object.values(currentNotices.notices || {}).forEach(n => {
+      if (n.createdBy === currentUser) created.push(n);
+      else if (canEditNotice(n, currentUser)) editable.push(n);
+    });
+    created.sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
+    editable.sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
+
+    function cardHtml(n, isOwnerView) {
+      const permTag = n.allCanEdit
+        ? '<span class="tag tag-green">所有人可编辑</span>'
+        : '<span class="tag tag-gray">指定用户可编辑</span>';
+      const deadlineTag = n.editDeadline
+        ? '<span class="tag ' + (Date.now() > n.editDeadline ? 'tag-red' : 'tag-orange') + '">' +
+          (Date.now() > n.editDeadline ? '编辑已截止 ' : '编辑截止 ') + fmtTime(n.editDeadline) + '</span>'
+        : '<span class="tag tag-gray">不限编辑时间</span>';
+      return (
+        '<div class="card poll-card" data-open="' + escapeHtml(n.id) + '">' +
+          '<div class="poll-card-top">' +
+            '<h3>' + escapeHtml(n.title) + '</h3>' +
+            permTag + deadlineTag +
+            (isOwnerView ? '' : '<span class="tag tag-blue">可编辑</span>') +
+          '</div>' +
+          '<div class="poll-meta">' +
+            '<span>由 ' + escapeHtml(n.createdBy) + ' 创建</span>' +
+            '<span>更新于 ' + fmtTime(n.updatedAt) + '</span>' +
+            '<span>v' + (n.version || 1) + '</span>' +
+          '</div>' +
+        '</div>'
+      );
+    }
+
+    const createdHtml = created.length ? created.map(n => cardHtml(n, true)).join('')
+      : '<div class="card empty" style="padding:24px">还没有创建过公示</div>';
+    const editableHtml = editable.length ? editable.map(n => cardHtml(n, false)).join('')
+      : '<div class="card empty" style="padding:24px">没有被授权编辑的公示</div>';
+
+    app.innerHTML = shell('notice',
+      '<div class="back-row"><button class="btn-ghost" id="backBtn">← 返回</button></div>' +
+      '<div class="list-head"><h2>我的公示</h2><button class="btn-primary" id="newBtn">+ 新建</button></div>' +
+      '<div class="section-title">我创建的（' + created.length + '）</div>' + createdHtml +
+      '<div class="section-title">我可编辑的（' + editable.length + '）</div>' + editableHtml
+    );
+    bindShell();
+
+    document.getElementById('backBtn').onclick = () => { location.hash = '#/notices'; };
+    document.getElementById('newBtn').onclick = () => { location.hash = '#/new/notice'; };
     app.querySelectorAll('[data-open]').forEach(el => {
       el.onclick = () => { location.hash = '#/notice/' + el.dataset.open; };
     });
@@ -1838,7 +1895,7 @@ button { border: none; cursor: pointer; font-family: inherit; transition: backgr
     });
   }
 
-  // ---------- 公示新建 / 编辑 ----------
+  // ---------- 公示编辑 ----------
   function stopNoticeTimers() {
     if (noticeEditState) {
       if (noticeEditState.draftTimer) clearInterval(noticeEditState.draftTimer);
@@ -1864,7 +1921,7 @@ button { border: none; cursor: pointer; font-family: inherit; transition: backgr
     const draftKey = 'notice_draft_' + (isNew ? 'new' : noticeId) + '_' + currentUser;
 
     noticeEditState = {
-      noticeId: isNew ? uid() : noticeId,   // 新建时前端生成 id
+      noticeId: isNew ? uid() : noticeId,
       isNew: isNew,
       draftKey: draftKey,
       baseVersion: isNew ? 0 : notice.version,
@@ -1928,7 +1985,6 @@ button { border: none; cursor: pointer; font-family: inherit; transition: backgr
     const editorEl = document.getElementById('rtEditor');
     editorEl.innerHTML = contentHTML;
 
-    // 表单 dirty 跟踪
     document.getElementById('nTitle').addEventListener('input', markDirty);
     document.getElementById('nEditors').addEventListener('input', markDirty);
     document.getElementById('nDeadline').addEventListener('change', markDirty);
@@ -1957,7 +2013,6 @@ button { border: none; cursor: pointer; font-family: inherit; transition: backgr
     };
     document.getElementById('nSaveBtn').onclick = function () { handleNoticeSave(); };
 
-    // 检查草稿
     let draft = null;
     try { draft = JSON.parse(localStorage.getItem(draftKey) || 'null'); } catch (e) { draft = null; }
     if (draft && draft.savedAt) {
@@ -1967,7 +2022,6 @@ button { border: none; cursor: pointer; font-family: inherit; transition: backgr
       );
     }
 
-    // 轮询与草稿定时器
     startNoticeTimers();
   }
 
@@ -2060,7 +2114,6 @@ button { border: none; cursor: pointer; font-family: inherit; transition: backgr
 
   function startNoticeTimers() {
     if (!noticeEditState) return;
-    // 每 5 秒保存本地草稿
     noticeEditState.draftTimer = setInterval(function () {
       if (!noticeEditState || !noticeEditState.dirty) return;
       try {
@@ -2071,10 +2124,8 @@ button { border: none; cursor: pointer; font-family: inherit; transition: backgr
       } catch (e) { /* 忽略 */ }
     }, 5000);
 
-    // 新建页无需轮询
     if (noticeEditState.isNew) return;
 
-    // 每 25 秒轮询最新版本
     noticeEditState.pollTimer = setInterval(async function () {
       if (!noticeEditState || noticeEditState.isNew) return;
       try {
@@ -2084,7 +2135,6 @@ button { border: none; cursor: pointer; font-family: inherit; transition: backgr
         if (!cur) return;
         if (cur.version === noticeEditState.latestVersion) return;
         noticeEditState.latestVersion = cur.version;
-        // 同步本地缓存
         currentNotices = data;
         noticesLoaded = true;
         if (!noticeEditState.dirty) {
@@ -2097,7 +2147,6 @@ button { border: none; cursor: pointer; font-family: inherit; transition: backgr
     }, 25000);
   }
 
-  // ---------- 保存公示 ----------
   async function handleNoticeSave() {
     if (!noticeEditState) return;
     const saveBtn = document.getElementById('nSaveBtn');
@@ -2105,7 +2154,6 @@ button { border: none; cursor: pointer; font-family: inherit; transition: backgr
 
     if (!payload.title) { toast('请填写标题'); return; }
 
-    // 前端权限粗校验
     if (!noticeEditState.isNew) {
       const cur = currentNotices.notices[noticeEditState.noticeId];
       if (cur && !canEditNotice(cur, currentUser)) { toast('你没有编辑权限'); return; }
@@ -2154,10 +2202,7 @@ button { border: none; cursor: pointer; font-family: inherit; transition: backgr
         '<button class="btn-outline" id="cfMine" style="color:var(--danger);border-color:#fecaca">保留我的，覆盖对方的</button>' +
       '</div>'
     );
-    mask.querySelector('#cfDiff').onclick = function () {
-      closeModal();
-      showDiffModal(latest);
-    };
+    mask.querySelector('#cfDiff').onclick = function () { closeModal(); showDiffModal(latest); };
     mask.querySelector('#cfTheirs').onclick = function () {
       closeModal();
       applyNoticeToEditor(latest);
@@ -2355,7 +2400,6 @@ button { border: none; cursor: pointer; font-family: inherit; transition: backgr
     imgToolbarEl = null;
   }
 
-  // 文本 URL 自动转链接
   function linkifyContent(root) {
     if (!root) return;
     const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null, false);
@@ -2450,7 +2494,6 @@ button { border: none; cursor: pointer; font-family: inherit; transition: backgr
       blob = await canvasToBlob(canvas, 'image/jpeg', q);
     }
     if (blob.size > maxBytes) {
-      // 再缩小尺寸尝试一次
       const scale2 = Math.sqrt(maxBytes / blob.size) * 0.92;
       const w2 = Math.max(1, Math.round(w * scale2));
       const h2 = Math.max(1, Math.round(h * scale2));
