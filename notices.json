@@ -2,27 +2,17 @@
   "notices": {
     "78647d160c0945fca9db44e376baf231": {
       "id": "78647d160c0945fca9db44e376baf231",
-      "title": "这是一个公示内部测试",
-      "contentHTML": "<p><strong>加粗测试</strong></p><p><em>斜体<strong><u>测试</u></strong></em></p><p>bilibili.com</p><p><em><strong><u><img src=\"https://raw.githubusercontent.com/s220515001/my-chat-system/main/notice_img/4f98863288fd415487ae2a081b8e4c8d.jpg\" style=\"float:none;display:block\"><br></u></strong></em></p>",
-      "images": [
-        {
-          "id": "4f98863288fd415487ae2a081b8e4c8d",
-          "path": "notice_img/4f98863288fd415487ae2a081b8e4c8d.jpg",
-          "float": "none",
-          "width": ""
-        }
-      ],
-      "editors": [
-        "Q",
-        "苏皓晨"
-      ],
-      "allCanEdit": false,
+      "title": "元旦服装",
+      "contentHTML": "<p><strong>（以下是格式 请替换[]内内容 删除本行）</strong></p><p><strong>男</strong></p><p><strong>上身</strong></p><p><strong>[插入图片 用上面最左边的按钮]</strong></p><p><strong>[插入链接 用</strong>🔗按钮]</p><p><strong>下身</strong></p><p><strong>[插入图片 用上面最左边的按钮]</strong></p><p><strong>[插入链接 用</strong>🔗按钮]</p><p>女</p><p>上身</p><p><strong>[插入图片 用上面最左边的按钮]</strong></p><p><strong>[插入链接 用</strong>🔗按钮]</p><p><strong>下身</strong></p><p><strong>[插入图片 用上面最左边的按钮]</strong></p><p><strong>[插入链接 用</strong>🔗按钮]</p>",
+      "images": [],
+      "editors": [],
+      "allCanEdit": true,
       "editDeadline": null,
       "createdBy": "苏皓晨",
       "createdAt": 1796532845896,
       "updatedBy": "苏皓晨",
-      "updatedAt": 1796533242665,
-      "version": 2
+      "updatedAt": 1796533926752,
+      "version": 3
     }
   }
 }
