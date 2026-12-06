@@ -20,6 +20,10 @@
  * 6) 公示的可见性逻辑与投票保持一致：没有公开的"公示列表页"，只有拿到分享链接的人才能
  *    查看/编辑（编辑还需额外权限）。"我的公示"只列出"我创建的"和"我可编辑的"两栏，作为
  *    管理入口，不构成公开广场。
+ * 7) 富文本编辑器支持三种链接能力：①选中文字后点工具栏 🔗 插入/编辑链接；②光标位于已有
+ *    链接内点 🔗 可修改或移除；③正文中直接输入/粘贴裸 URL 失焦后自动转成可点击链接。
+ *    展示页的链接都带 target="_blank" rel="noopener noreferrer"，可正常新窗口打开。
+ *    净化时：href 仅允许 http(s) 协议；不合法的 <a> 只剥离标签、保留内部文字。
  */
 :root {
   --primary: #1abc9c;
@@ -303,7 +307,7 @@ button { border: none; cursor: pointer; font-family: inherit; transition: backgr
 .editor img[style*="display:block"] { display: block; margin: 8px auto; }
 .editor p { margin: 6px 0; }
 .editor ul, .editor ol { padding-left: 24px; margin: 6px 0; }
-.editor a { color: var(--primary-dark); text-decoration: underline; }
+.editor a { color: var(--primary-dark); text-decoration: underline; cursor: text; }
 
 /* ---------- 图片小工具条 ---------- */
 .img-toolbar {
@@ -343,7 +347,7 @@ button { border: none; cursor: pointer; font-family: inherit; transition: backgr
 .notice-content { font-size: 15px; line-height: 1.8; color: var(--text); word-break: break-word; overflow: hidden; }
 .notice-content p { margin: 8px 0; }
 .notice-content ul, .notice-content ol { padding-left: 24px; margin: 8px 0; }
-.notice-content a { color: var(--primary-dark); }
+.notice-content a { color: var(--primary-dark); text-decoration: underline; }
 .notice-content img { max-width: 100%; height: auto; }
 .notice-content img[style*="float:left"] { margin: 4px 14px 8px 0; }
 .notice-content img[style*="float:right"] { margin: 4px 0 8px 14px; }
@@ -569,7 +573,7 @@ button { border: none; cursor: pointer; font-family: inherit; transition: backgr
     return await res.json();
   }
 
-  // ========== 投票数据层（乐观重试） ==========
+  // ========== 投票数据层 ==========
   async function mutatePolls(mutator, message) {
     for (let attempt = 0; attempt < 6; attempt++) {
       let latest;
@@ -650,9 +654,6 @@ button { border: none; cursor: pointer; font-family: inherit; transition: backgr
     };
   }
 
-  /**
-   * 保存公示（version 乐观锁，禁止自动重试）
-   */
   async function saveNoticeToServer(noticeId, payload, baseVersion, isNew) {
     let attempt = 0;
     while (attempt < 2) {
@@ -743,6 +744,14 @@ button { border: none; cursor: pointer; font-family: inherit; transition: backgr
     return parts.join(';');
   }
 
+  // 将节点替换为其子内容（剥离标签，保留文字）
+  function unwrapNode(child) {
+    sanitizeChildren(child);
+    const frag = document.createDocumentFragment();
+    while (child.firstChild) frag.appendChild(child.firstChild);
+    child.parentNode.replaceChild(frag, child);
+  }
+
   function sanitizeChildren(node) {
     const children = Array.prototype.slice.call(node.childNodes);
     children.forEach(child => {
@@ -760,10 +769,7 @@ button { border: none; cursor: pointer; font-family: inherit; transition: backgr
       }
 
       if (ALLOWED_TAGS.indexOf(mapped) === -1) {
-        sanitizeChildren(child);
-        const frag = document.createDocumentFragment();
-        while (child.firstChild) frag.appendChild(child.firstChild);
-        child.parentNode.replaceChild(frag, child);
+        unwrapNode(child);
         return;
       }
 
@@ -782,7 +788,11 @@ button { border: none; cursor: pointer; font-family: inherit; transition: backgr
 
       if (mapped === 'A') {
         const href = child.getAttribute('href') || '';
-        if (!/^https?:\/\//i.test(href)) { child.remove(); return; }
+        if (!/^https?:\/\//i.test(href)) {
+          // 协议不合法时剥离标签保留文字
+          unwrapNode(child);
+          return;
+        }
         sanitizeChildren(child);
         const a = document.createElement('a');
         a.setAttribute('href', href);
@@ -1697,9 +1707,8 @@ button { border: none; cursor: pointer; font-family: inherit; transition: backgr
   // ========== 公示模块 ==========
   // ============================================================
 
-  // ---------- 公示首页（与投票首页对齐：无公开列表，只能通过链接访问） ----------
+  // ---------- 公示首页 ----------
   function renderNoticeHome(app) {
-    // "我的公示"入口计数：我创建的 + 我可编辑的
     let count = 0;
     Object.values(currentNotices.notices || {}).forEach(n => {
       if (n.createdBy === currentUser || canEditNotice(n, currentUser)) count++;
@@ -1748,7 +1757,7 @@ button { border: none; cursor: pointer; font-family: inherit; transition: backgr
     };
   }
 
-  // ---------- 我的公示（创建 + 可编辑） ----------
+  // ---------- 我的公示 ----------
   function renderMyNotices(app) {
     const created = [];
     const editable = [];
@@ -1953,11 +1962,12 @@ button { border: none; cursor: pointer; font-family: inherit; transition: backgr
             '<button type="button" class="rt-btn" data-cmd="bold" title="加粗"><b>B</b></button>' +
             '<button type="button" class="rt-btn" data-cmd="italic" title="斜体"><i>I</i></button>' +
             '<button type="button" class="rt-btn" data-cmd="underline" title="下划线"><u>U</u></button>' +
+            '<button type="button" class="rt-btn" id="rtLinkBtn" title="插入/编辑链接">🔗</button>' +
             '<button type="button" class="rt-btn" data-cmd="insertUnorderedList" title="无序列表">• ≡</button>' +
             '<button type="button" class="rt-btn" data-cmd="insertOrderedList" title="有序列表">1. ≡</button>' +
             '<button type="button" class="rt-btn" id="rtImgBtn" title="插入图片">🖼</button>' +
           '</div>' +
-          '<div class="editor" id="rtEditor" contenteditable="true" data-placeholder="在这里输入正文，可粘贴或输入网址自动转链接"></div>' +
+          '<div class="editor" id="rtEditor" contenteditable="true" data-placeholder="在这里输入正文，可粘贴或输入网址自动转链接，也可选中文字点 🔗 插入链接"></div>' +
           '<input type="file" id="rtFile" accept="image/*" hidden>' +
         '</div>' +
         '<div class="field" style="margin-top:16px"><span>编辑权限</span>' +
@@ -2301,6 +2311,15 @@ button { border: none; cursor: pointer; font-family: inherit; transition: backgr
       });
     });
 
+    const linkBtn = document.getElementById('rtLinkBtn');
+    if (linkBtn) {
+      linkBtn.addEventListener('mousedown', function (e) { e.preventDefault(); });
+      linkBtn.addEventListener('click', function (e) {
+        e.preventDefault();
+        openLinkModal(editorEl);
+      });
+    }
+
     const imgBtn = document.getElementById('rtImgBtn');
     const fileInput = document.getElementById('rtFile');
     if (imgBtn && fileInput) {
@@ -2340,6 +2359,135 @@ button { border: none; cursor: pointer; font-family: inherit; transition: backgr
       } else {
         hideImgToolbar();
       }
+    });
+  }
+
+  // ---------- 链接弹窗 ----------
+  function saveSelection(containerEl) {
+    const sel = window.getSelection();
+    if (sel && sel.rangeCount > 0 && containerEl.contains(sel.anchorNode)) {
+      return sel.getRangeAt(0).cloneRange();
+    }
+    return null;
+  }
+  function restoreSelection(containerEl, range) {
+    const sel = window.getSelection();
+    sel.removeAllRanges();
+    if (range && containerEl.contains(range.commonAncestorContainer)) {
+      sel.addRange(range);
+    } else {
+      const r = document.createRange();
+      r.selectNodeContents(containerEl);
+      r.collapse(false);
+      sel.addRange(r);
+    }
+  }
+  function getSelectedText(containerEl) {
+    const sel = window.getSelection();
+    if (sel && sel.rangeCount > 0 && !sel.isCollapsed && containerEl.contains(sel.anchorNode)) {
+      return sel.toString();
+    }
+    return '';
+  }
+  function getAncestorLink(containerEl) {
+    const sel = window.getSelection();
+    if (!sel || sel.rangeCount === 0) return null;
+    let node = sel.anchorNode;
+    while (node && node !== containerEl) {
+      if (node.nodeType === 1 && node.tagName === 'A') return node;
+      node = node.parentNode;
+    }
+    return null;
+  }
+
+  function openLinkModal(editorEl) {
+    // 先让编辑器获得焦点，否则选区可能被其他控件夺走
+    if (document.activeElement !== editorEl) {
+      editorEl.focus();
+    }
+    const savedRange = saveSelection(editorEl);
+    const selectedText = getSelectedText(editorEl);
+    const existingLink = getAncestorLink(editorEl);
+    const existingUrl = existingLink ? (existingLink.getAttribute('href') || '') : '';
+
+    const mask = showModal(
+      '<h3>' + (existingLink ? '编辑链接' : '插入链接') + '</h3>' +
+      '<input id="linkUrl" placeholder="https://..." autocomplete="off" spellcheck="false" value="' + escapeHtml(existingUrl) + '">' +
+      (existingLink ? '' :
+        '<input id="linkText" placeholder="显示文字（留空则使用网址）" autocomplete="off" value="' + escapeHtml(selectedText) + '">') +
+      '<div class="modal-actions">' +
+        (existingLink ? '<button class="btn-outline" id="linkRemove" style="color:var(--danger);border-color:#fecaca">移除链接</button>' : '') +
+        '<button class="btn-outline" id="linkCancel">取消</button>' +
+        '<button class="btn-primary" id="linkOk">' + (existingLink ? '保存' : '插入') + '</button>' +
+      '</div>'
+    );
+
+    const urlInput = mask.querySelector('#linkUrl');
+    setTimeout(() => urlInput.focus(), 60);
+
+    function normalizeUrl(url) {
+      url = String(url || '').trim();
+      if (!url) return '';
+      if (!/^https?:\/\//i.test(url)) url = 'https://' + url;
+      return url;
+    }
+
+    function doInsert() {
+      const url = normalizeUrl(urlInput.value);
+      if (!url) { toast('请填写链接地址'); return; }
+      const textInput = mask.querySelector('#linkText');
+      const text = textInput ? textInput.value.trim() : '';
+      closeModal();
+      editorEl.focus();
+      restoreSelection(editorEl, savedRange);
+
+      if (existingLink) {
+        existingLink.setAttribute('href', url);
+      } else if (text) {
+        const a = document.createElement('a');
+        a.href = url;
+        a.target = '_blank';
+        a.rel = 'noopener noreferrer';
+        a.textContent = text;
+        const sel = window.getSelection();
+        if (sel && sel.rangeCount > 0) {
+          const range = sel.getRangeAt(0);
+          range.deleteContents();
+          range.insertNode(a);
+          range.setStartAfter(a);
+          range.collapse(true);
+          sel.removeAllRanges();
+          sel.addRange(range);
+        } else {
+          editorEl.appendChild(a);
+        }
+      } else {
+        // 无显示文字，用 URL 作为文字插入
+        document.execCommand(
+          'insertHTML',
+          false,
+          '<a href="' + escapeHtml(url) + '" target="_blank" rel="noopener noreferrer">' + escapeHtml(url) + '</a>'
+        );
+      }
+      markDirty();
+      toast(existingLink ? '已更新链接' : '已插入链接');
+    }
+
+    function doRemove() {
+      if (!existingLink) { closeModal(); return; }
+      const parent = existingLink.parentNode;
+      while (existingLink.firstChild) parent.insertBefore(existingLink.firstChild, existingLink);
+      parent.removeChild(existingLink);
+      closeModal();
+      markDirty();
+      toast('已移除链接');
+    }
+
+    mask.querySelector('#linkCancel').onclick = closeModal;
+    mask.querySelector('#linkOk').onclick = doInsert;
+    if (existingLink) mask.querySelector('#linkRemove').onclick = doRemove;
+    urlInput.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter') doInsert();
     });
   }
 
@@ -2400,6 +2548,7 @@ button { border: none; cursor: pointer; font-family: inherit; transition: backgr
     imgToolbarEl = null;
   }
 
+  // 文本 URL 自动转链接
   function linkifyContent(root) {
     if (!root) return;
     const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null, false);
